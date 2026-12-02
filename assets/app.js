@@ -180,7 +180,7 @@ async function loadConfig() {
   state.config.api_base = String(state.config.api_base || API_DEFAULT).replace(/\/+$/, "");
 }
 
-async function api(path, params) {
+async function api(path, params, opts) {
   const url = new URL(state.config.api_base + path);
   if (params) {
     for (const [k, v] of Object.entries(params)) {
@@ -192,7 +192,14 @@ async function api(path, params) {
       }
     }
   }
-  const res = await fetch(url, { headers: { Accept: "application/json" } });
+  const controller = opts && opts.timeout ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), opts.timeout) : null;
+  let res;
+  try {
+    res = await fetch(url, { headers: { Accept: "application/json" }, signal: controller ? controller.signal : undefined });
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
   let body = {};
   try { body = await res.json(); } catch (_) {}
   if (!res.ok) {
@@ -206,14 +213,21 @@ async function api(path, params) {
 }
 
 async function ensureMeta() {
-  if (state.meta && state.stats) return state.meta;
-  const [distros, stats] = await Promise.all([
-    api("/api/v1/distros", { include: "empty" }),
-    api("/api/v1/stats")
-  ]);
+  if (state.meta) return state.meta;
+  const distros = await api("/api/v1/distros", { include: "empty" });
   state.meta = distros.data || [];
-  state.stats = stats.data || {};
+  loadStats(5000);
   return state.meta;
+}
+
+async function loadStats(timeout) {
+  if (state.stats && Object.keys(state.stats).length) return state.stats;
+  if (state.statsPromise) return state.statsPromise;
+  state.statsPromise = api("/api/v1/stats", null, { timeout: timeout || 4000 })
+    .then(res => { state.stats = (res && res.data) || {}; return state.stats; })
+    .catch(() => { state.stats = state.stats || {}; return state.stats; })
+    .finally(() => { state.statsPromise = null; });
+  return state.statsPromise;
 }
 
 function allReleases() {
@@ -307,13 +321,11 @@ function pager(params, page, pages) {
 
 async function renderHome() {
   showLoading("加载首页…");
-  const [meta, stats, recent] = await Promise.all([
-    ensureMeta(),
-    state.stats ? Promise.resolve({ data: state.stats }) : api("/api/v1/stats"),
-    api("/api/v1/packages", { sort: "-updated", per_page: 6 })
+  const meta = await ensureMeta();
+  const [st, recent] = await Promise.all([
+    loadStats(4000),
+    api("/api/v1/packages", { sort: "-updated", per_page: 6 }).catch(() => ({ data: { packages: [] } }))
   ]);
-  state.stats = stats.data || state.stats || {};
-  const st = state.stats;
   const releaseCount = meta.reduce((n, d) => n + (d.releases || []).length, 0);
   const recentList = (recent.data && recent.data.packages) || [];
   const recentTable = recentList.length ? '<div class="table-scroll"><table class="results"><thead><tr>' +
@@ -413,7 +425,7 @@ async function renderSearch(params) {
     id: x.release.id, label: x.distro.name + " · " + x.release.name
   }));
   const repoOpts = allRepos().map(r => ({ id: r.id, label: r.name }));
-  const archOpts = (state.stats && state.stats.archs || []).map(a => ({ id: a, label: a }));
+  const archOpts = ((state.stats && state.stats.archs) || ["all", "loong64", "loongarch64", "noarch"]).map(a => ({ id: a, label: a }));
   const familyOpts = [{ id: "deb", label: "deb" }, { id: "rpm", label: "rpm" }, { id: "arch", label: "arch" }];
 
   const exactHtml = (data.exact && data.exact.length)
@@ -694,7 +706,7 @@ async function renderFiles(params) {
   const distroOpts = meta.map(d => ({ id: d.id, label: d.name, color: distroColor(d.id) }));
   const releaseOpts = allReleases().map(x => ({ id: x.release.id, label: x.distro.name + " · " + x.release.name }));
   const repoOpts = allRepos().map(r => ({ id: r.id, label: r.name }));
-  const archOpts = (state.stats && state.stats.archs || []).map(a => ({ id: a, label: a }));
+  const archOpts = ((state.stats && state.stats.archs) || ["all", "loong64", "loongarch64", "noarch"]).map(a => ({ id: a, label: a }));
   const total = metaInfo.total || 0;
   const prevOffset = Math.max(0, offset - limit);
   const nextOffset = offset + limit;
@@ -774,7 +786,7 @@ async function renderDistros() {
   });
   const releaseCount = meta.reduce((n, d) => n + (d.releases || []).length, 0);
   const repoCount = meta.reduce((n, d) => n + (d.releases || []).reduce((m, r) => m + (r.repos || []).length, 0), 0);
-  const total = (state.stats && state.stats.packages) || 0;
+  const total = meta.reduce((n, d) => n + (d.releases || []).reduce((m, r) => m + (r.repos || []).reduce((k, repo) => k + (repo.package_count || 0), 0), 0), 0);
 
   const head = '<div class="table-scroll"><table class="results"><thead><tr><th scope="col">发行版</th><th scope="col">版本</th><th scope="col">仓库</th><th scope="col">架构</th><th scope="col">包数</th><th scope="col">最近同步</th><th scope="col">二进制</th><th scope="col">文件</th><th scope="col">源码</th></tr></thead><tbody>';
   const rowsFor = (d, r) => (r.repos || []).map(repo => {
