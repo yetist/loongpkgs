@@ -1,0 +1,489 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-02T00:00:00Z",
+  "defaults": {
+    "enabled": true,
+    "arch_group": "loong"
+  },
+  "distros": [
+    {
+      "id": "debian",
+      "name": "Debian",
+      "family": "deb",
+      "homepage": "https://www.debian.org/",
+      "releases": [
+        {
+          "id": "sid",
+          "name": "Sid (unstable)",
+          "family": "deb",
+          "version": "unstable",
+          "status": "rolling",
+          "indexes": [
+            {
+              "id": "main",
+              "name": "main",
+              "arch": "loong64",
+              "base_url": "https://deb.debian.org/debian",
+              "suite": "sid",
+              "component": "main",
+              "mirrors": [
+                "https://deb.debian.org/debian"
+              ],
+              "priority": 10
+            },
+            {
+              "id": "contrib",
+              "name": "contrib",
+              "arch": "loong64",
+              "base_url": "https://deb.debian.org/debian",
+              "suite": "sid",
+              "component": "contrib",
+              "mirrors": [
+                "https://deb.debian.org/debian"
+              ],
+              "priority": 20
+            },
+            {
+              "id": "non-free",
+              "name": "non-free",
+              "arch": "loong64",
+              "base_url": "https://deb.debian.org/debian",
+              "suite": "sid",
+              "component": "non-free",
+              "mirrors": [
+                "https://deb.debian.org/debian"
+              ],
+              "priority": 30
+            },
+            {
+              "id": "non-free-firmware",
+              "name": "non-free-firmware",
+              "arch": "loong64",
+              "base_url": "https://deb.debian.org/debian",
+              "suite": "sid",
+              "component": "non-free-firmware",
+              "mirrors": [
+                "https://deb.debian.org/debian"
+              ],
+              "priority": 40
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "openeuler",
+      "name": "openEuler",
+      "family": "rpm",
+      "homepage": "https://www.openeuler.org/zh/",
+      "releases": [
+        {
+          "id": "24.03-lts",
+          "name": "24.03 LTS",
+          "family": "rpm",
+          "version": "24.03",
+          "status": "lts",
+          "indexes": [
+            {
+              "id": "os",
+              "name": "OS",
+              "arch": "loongarch64",
+              "base_url": "https://repo.openeuler.org/openEuler-24.03-LTS/OS/loongarch64",
+              "mirrors": [
+                "https://repo.openeuler.org/openEuler-24.03-LTS/OS/loongarch64"
+              ],
+              "priority": 10
+            }
+          ]
+        },
+        {
+          "id": "24.03-lts-sp1",
+          "name": "24.03 LTS SP1",
+          "family": "rpm",
+          "version": "24.03",
+          "status": "lts",
+          "indexes": [
+            {
+              "id": "os",
+              "name": "OS",
+              "arch": "loongarch64",
+              "base_url": "https://repo.openeuler.org/openEuler-24.03-LTS-SP1/OS/loongarch64",
+              "mirrors": [
+                "https://repo.openeuler.org/openEuler-24.03-LTS-SP1/OS/loongarch64"
+              ],
+              "priority": 10
+            }
+          ]
+        },
+        {
+          "id": "24.03-lts-sp2",
+          "name": "24.03 LTS SP2",
+          "family": "rpm",
+          "version": "24.03",
+          "status": "lts",
+          "indexes": [
+            {
+              "id": "os",
+              "name": "OS",
+              "arch": "loongarch64",
+              "base_url": "https://repo.openeuler.org/openEuler-24.03-LTS-SP2/OS/loongarch64",
+              "mirrors": [
+                "https://repo.openeuler.org/openEuler-24.03-LTS-SP2/OS/loongarch64"
+              ],
+              "priority": 10
+            }
+          ]
+        },
+        {
+          "id": "24.03-lts-sp3",
+          "name": "24.03 LTS SP3",
+          "family": "rpm",
+          "version": "24.03",
+          "status": "lts",
+          "indexes": [
+            {
+              "id": "os",
+              "name": "OS",
+              "arch": "loongarch64",
+              "base_url": "https://repo.openeuler.org/openEuler-24.03-LTS-SP3/OS/loongarch64",
+              "mirrors": [
+                "https://repo.openeuler.org/openEuler-24.03-LTS-SP3/OS/loongarch64"
+              ],
+              "priority": 10
+            }
+          ]
+        },
+        {
+          "id": "24.03-lts-sp4",
+          "name": "24.03 LTS SP4",
+          "family": "rpm",
+          "version": "24.03",
+          "status": "lts",
+          "indexes": [
+            {
+              "id": "os",
+              "name": "OS",
+              "arch": "loongarch64",
+              "base_url": "https://repo.openeuler.org/openEuler-24.03-LTS-SP4/OS/loongarch64",
+              "mirrors": [
+                "https://repo.openeuler.org/openEuler-24.03-LTS-SP4/OS/loongarch64"
+              ],
+              "priority": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "openanolis",
+      "name": "OpenAnolis",
+      "family": "rpm",
+      "homepage": "https://openanolis.cn/",
+      "releases": [
+        {
+          "id": "23",
+          "name": "Anolis OS 23",
+          "family": "rpm",
+          "version": "23",
+          "status": "stable",
+          "indexes": [
+            {
+              "id": "os",
+              "name": "os",
+              "arch": "loongarch64",
+              "base_url": "https://mirrors.openanolis.cn/anolis/23/os/loongarch64/os",
+              "mirrors": [
+                "https://mirrors.openanolis.cn/anolis/23/os/loongarch64/os"
+              ],
+              "priority": 10
+            }
+          ]
+        },
+        {
+          "id": "23.4",
+          "name": "Anolis OS 23.4",
+          "family": "rpm",
+          "version": "23.4",
+          "status": "stable",
+          "indexes": [
+            {
+              "id": "os",
+              "name": "os",
+              "arch": "loongarch64",
+              "base_url": "https://mirrors.openanolis.cn/anolis/23.4/os/loongarch64/os",
+              "mirrors": [
+                "https://mirrors.openanolis.cn/anolis/23.4/os/loongarch64/os"
+              ],
+              "priority": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "openkylin",
+      "name": "openKylin",
+      "family": "deb",
+      "homepage": "https://www.openkylin.top/",
+      "releases": [
+        {
+          "id": "nile",
+          "name": "Nile 2.0",
+          "family": "deb",
+          "version": "2.0",
+          "status": "stable",
+          "indexes": [
+            {
+              "id": "main",
+              "name": "main",
+              "arch": "loong64",
+              "base_url": "https://archive.openkylin.top/openkylin",
+              "suite": "nile",
+              "component": "main",
+              "mirrors": [
+                "https://archive.openkylin.top/openkylin"
+              ],
+              "priority": 10
+            }
+          ]
+        },
+        {
+          "id": "huanghe",
+          "name": "Huanghe 3.0",
+          "family": "deb",
+          "version": "3.0",
+          "status": "stable",
+          "indexes": [
+            {
+              "id": "main",
+              "name": "main",
+              "arch": "loong64",
+              "base_url": "https://archive.openkylin.top/openkylin",
+              "suite": "huanghe",
+              "component": "main",
+              "mirrors": [
+                "https://archive.openkylin.top/openkylin"
+              ],
+              "priority": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deepin",
+      "name": "deepin",
+      "family": "deb",
+      "homepage": "https://www.deepin.org/",
+      "releases": [
+        {
+          "id": "beige",
+          "name": "Deepin 23 (Beige)",
+          "family": "deb",
+          "version": "23",
+          "status": "stable",
+          "indexes": [
+            {
+              "id": "main",
+              "name": "main",
+              "arch": "loong64",
+              "base_url": "https://community-packages.deepin.com/deepin/beige",
+              "suite": "beige",
+              "component": "main",
+              "mirrors": [
+                "https://community-packages.deepin.com/deepin/beige"
+              ],
+              "priority": 10
+            },
+            {
+              "id": "community",
+              "name": "community",
+              "arch": "loong64",
+              "base_url": "https://community-packages.deepin.com/deepin/beige",
+              "suite": "beige",
+              "component": "community",
+              "mirrors": [
+                "https://community-packages.deepin.com/deepin/beige"
+              ],
+              "priority": 20
+            },
+            {
+              "id": "commercial",
+              "name": "commercial",
+              "arch": "loong64",
+              "base_url": "https://community-packages.deepin.com/deepin/beige",
+              "suite": "beige",
+              "component": "commercial",
+              "mirrors": [
+                "https://community-packages.deepin.com/deepin/beige"
+              ],
+              "priority": 30
+            }
+          ]
+        },
+        {
+          "id": "crimson",
+          "name": "Deepin 25 (Crimson)",
+          "family": "deb",
+          "version": "25",
+          "status": "stable",
+          "indexes": [
+            {
+              "id": "main",
+              "name": "main",
+              "arch": "loong64",
+              "base_url": "https://community-packages.deepin.com/deepin/beige",
+              "suite": "crimson",
+              "component": "main",
+              "mirrors": [
+                "https://community-packages.deepin.com/deepin/beige"
+              ],
+              "priority": 10
+            },
+            {
+              "id": "community",
+              "name": "community",
+              "arch": "loong64",
+              "base_url": "https://community-packages.deepin.com/deepin/beige",
+              "suite": "crimson",
+              "component": "community",
+              "mirrors": [
+                "https://community-packages.deepin.com/deepin/beige"
+              ],
+              "priority": 20
+            },
+            {
+              "id": "commercial",
+              "name": "commercial",
+              "arch": "loong64",
+              "base_url": "https://community-packages.deepin.com/deepin/beige",
+              "suite": "crimson",
+              "component": "commercial",
+              "mirrors": [
+                "https://community-packages.deepin.com/deepin/beige"
+              ],
+              "priority": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loongnix",
+      "name": "Loongnix",
+      "family": "mixed",
+      "homepage": "https://www.loongnix.cn/",
+      "releases": [
+        {
+          "id": "25",
+          "name": "Loongnix 25",
+          "family": "deb",
+          "version": "25",
+          "status": "stable",
+          "indexes": [
+            {
+              "id": "loongnix-stable",
+              "name": "loongnix-stable",
+              "arch": "loong64",
+              "base_url": "https://pkg.loongnix.cn/loongnix/25",
+              "suite": "loongnix-stable",
+              "component": "main",
+              "mirrors": [
+                "https://pkg.loongnix.cn/loongnix/25"
+              ],
+              "priority": 10
+            },
+            {
+              "id": "loongnix-security",
+              "name": "loongnix-security",
+              "arch": "loong64",
+              "base_url": "https://pkg.loongnix.cn/loongnix/25",
+              "suite": "loongnix-security",
+              "component": "main",
+              "mirrors": [
+                "https://pkg.loongnix.cn/loongnix/25"
+              ],
+              "priority": 20
+            }
+          ]
+        },
+        {
+          "id": "server-23.2",
+          "name": "Loongnix Server 23.2",
+          "family": "rpm",
+          "version": "23.2",
+          "status": "stable",
+          "indexes": [
+            {
+              "id": "os",
+              "name": "os",
+              "arch": "loongarch64",
+              "base_url": "https://pkg.loongnix.cn/loongnix-server/23.2/os/loongarch64",
+              "mirrors": [
+                "https://pkg.loongnix.cn/loongnix-server/23.2/os/loongarch64"
+              ],
+              "priority": 10
+            },
+            {
+              "id": "epll",
+              "name": "epll",
+              "arch": "loongarch64",
+              "base_url": "https://pkg.loongnix.cn/loongnix-server/23.2/epll/loongarch64",
+              "mirrors": [
+                "https://pkg.loongnix.cn/loongnix-server/23.2/epll/loongarch64"
+              ],
+              "priority": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "archlinux",
+      "name": "Arch Linux",
+      "family": "arch",
+      "homepage": "https://loongarchlinux.org/",
+      "releases": [
+        {
+          "id": "rolling",
+          "name": "Rolling",
+          "family": "arch",
+          "version": "rolling",
+          "status": "rolling",
+          "indexes": [
+            {
+              "id": "core",
+              "name": "core",
+              "arch": "loong64",
+              "base_url": "https://mirrors.pku.edu.cn/loongarch/archlinux",
+              "suite": "",
+              "component": "core",
+              "mirrors": [
+                "https://mirrors.pku.edu.cn/loongarch/archlinux",
+                "https://mirrors.wsyu.edu.cn/loongarch/archlinux",
+                "https://mirrors.nju.edu.cn/loongarch/archlinux",
+                "https://mirror.iscas.ac.cn/loongarch/archlinux"
+              ],
+              "priority": 10
+            },
+            {
+              "id": "extra",
+              "name": "extra",
+              "arch": "loong64",
+              "base_url": "https://mirrors.pku.edu.cn/loongarch/archlinux",
+              "suite": "",
+              "component": "extra",
+              "mirrors": [
+                "https://mirrors.pku.edu.cn/loongarch/archlinux",
+                "https://mirrors.wsyu.edu.cn/loongarch/archlinux",
+                "https://mirrors.nju.edu.cn/loongarch/archlinux",
+                "https://mirror.iscas.ac.cn/loongarch/archlinux"
+              ],
+              "priority": 20
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
