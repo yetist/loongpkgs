@@ -27,7 +27,7 @@ https://raw.githubusercontent.com/yetist/loongpkgs/main/config/registry.json
 | openEuler | rpm |
 | OpenAnolis | rpm |
 | Loongnix Server | rpm |
-| Arch Linux (LoongArch) | arch |
+| Arch Linux | arch |
 
 ## 配置说明
 
@@ -40,19 +40,3 @@ https://raw.githubusercontent.com/yetist/loongpkgs/main/config/registry.json
 - `suite` / `component`：deb 套件与组件，或 Arch 仓库名
 - `mirrors`：下载镜像
 - `priority`：同发行版多仓库的展示顺序
-
-## API
-
-常用接口：
-
-```text
-GET /api/v1/packages
-GET /api/v1/packages/{distro}/{release}/{repo}/{arch}/{name}
-GET /api/v1/packages/.../files
-GET /api/v1/sources/{distro}/{release}/{repo}/{name}
-GET /api/v1/search/files
-GET /api/v1/compare
-GET /api/v1/distros
-GET /api/v1/status
-GET /metrics
-```
