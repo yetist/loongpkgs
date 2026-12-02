@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>loongpkgs — 龙架构软件包查询</title>
+<meta name="description" content="查询 Debian、openEuler、OpenAnolis、openKylin、deepin、Loongnix 等发行版的龙架构（LoongArch）软件包。">
+<meta name="theme-color" content="#1793d1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://loongpkgs.zhcn.cc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="loongpkgs — 龙架构软件包查询">
+<meta property="og:description" content="统一检索 Debian、openEuler、OpenAnolis、openKylin、deepin、Loongnix 的 LoongArch 软件包。">
+<meta property="og:url" content="https://loongpkgs.zhcn.cc/">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="proto-strip" id="top-strip">数据来自各发行版官方仓库 · 每日自动同步 · <a href="#/api">API 文档</a></div>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#/" aria-label="loongpkgs 首页">
+      <span class="mark">L</span>
+      <span>loongpkgs <small>龙架构软件包</small></span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="#/" data-nav="/">首页</a>
+      <a href="#/packages" data-nav="/packages">软件包</a>
+      <a href="#/files" data-nav="/files">文件</a>
+      <a href="#/distros" data-nav="/distros">发行版</a>
+      <a href="#/api" data-nav="/api">API</a>
+    </nav>
+    <span class="header-badge" id="header-badge">LOONGARCH</span>
+  </div>
+</header>
+
+<datalist id="pkg-suggestions"></datalist>
+
+<main class="wrap" id="view" aria-live="polite">
+  <div class="loading">加载中…</div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>loongpkgs · 龙架构多发行版软件包查询</div>
+    <div><a href="#/api">API</a> · <a href="https://archlinux.org/packages/">参考：Arch Linux Packages</a></div>
+  </div>
+</footer>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

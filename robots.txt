@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://loongpkgs.zhcn.cc/sitemap.xml
