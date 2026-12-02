@@ -1,5 +1,5 @@
 {
   "api_base": "https://loongapi.zhcn.cc",
   "site_name": "loongpkgs",
-  "registry_url": "https://raw.githubusercontent.com/loongpkgs/loongpkgs/main/config/registry.json"
+  "registry_url": "https://raw.githubusercontent.com/yetist/loongpkgs/main/config/registry.json"
 }

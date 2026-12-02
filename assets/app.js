@@ -834,7 +834,7 @@ function renderApi() {
     ["GET", "/api/v1/status", "同步状态"],
     ["GET", "/api/v1/stats", "汇总统计"]
   ];
-  setView('<div class="page-head"><div><h1>API</h1><p>后端提供只读 REST API，前端通过 CORS 调用</p></div><a class="btn" href="https://github.com/loongpkgs/loongpkgs/blob/main/docs/API.md" target="_blank" rel="noopener">完整文档 →</a></div>' +
+  setView('<div class="page-head"><div><h1>API</h1><p>后端提供只读 REST API，前端通过 CORS 调用</p></div><a class="btn" href="https://github.com/yetist/loongpkgs/blob/main/docs/API.md" target="_blank" rel="noopener">完整文档 →</a></div>' +
     '<div class="box"><div class="box-head"><span>接入信息</span></div><div class="box-body"><table class="kv">' +
       '<tr><th>Base URL</th><td class="mono">' + esc(state.config.api_base) + "/api/v1</td></tr>" +
       '<tr><th>格式</th><td>JSON，UTF-8；成功响应包络 <code>{ data, meta, links }</code></td></tr>' +
