@@ -46,6 +46,13 @@ function fmtBytes(n) {
   return (i === 0 ? v : v.toFixed(1)) + " " + units[i];
 }
 
+function updateFooterDbSize() {
+  const el = document.getElementById("footer-db-size");
+  if (!el) return;
+  const size = state.stats && Number(state.stats.size_bytes);
+  el.textContent = size > 0 ? " · 数据库 " + fmtBytes(size) : "";
+}
+
 function fmtDate(s) {
   if (!s) return "—";
   return String(s).slice(0, 10);
@@ -222,10 +229,10 @@ async function ensureMeta() {
 }
 
 async function loadStats(timeout) {
-  if (state.stats && Object.keys(state.stats).length) return state.stats;
+  if (state.stats && Object.keys(state.stats).length) { updateFooterDbSize(); return state.stats; }
   if (state.statsPromise) return state.statsPromise;
   state.statsPromise = api("/api/v1/stats", null, { timeout: timeout || 4000 })
-    .then(res => { state.stats = (res && res.data) || {}; return state.stats; })
+    .then(res => { state.stats = (res && res.data) || {}; updateFooterDbSize(); return state.stats; })
     .catch(() => { state.stats = state.stats || {}; return state.stats; })
     .finally(() => { state.statsPromise = null; });
   return state.statsPromise;
@@ -542,7 +549,7 @@ function packageMeta(p) {
     "<tr><th>摘要</th><td>" + esc(p.summary) + "</td></tr>" +
     "<tr><th>分区 / 分组</th><td>" + (p.section ? esc(p.section) : "—") + "</td></tr>" +
     "<tr><th>许可证</th><td>" + (p.license ? esc(p.license) : "—") + "</td></tr>" +
-    "<tr><th>源码包</th><td>" + (p.source ? '<a class="mono" href="#/packages?' + new URLSearchParams({ q: p.source }).toString() + '">' + esc(p.source) + "</a>" : "—") + "</td></tr>" +
+    "<tr><th>源码包</th><td>" + (p.source_package ? '<a class="mono" href="#/packages?' + new URLSearchParams({ q: p.source_package.name }).toString() + '">' + esc(p.source_package.name) + "</a>" : "—") + "</td></tr>" +
     "<tr><th>维护者</th><td>" + (p.maintainer ? esc(p.maintainer) : "—") + "</td></tr>" +
     "<tr><th>打包者</th><td>" + (p.packager ? esc(p.packager) : "—") + "</td></tr>" +
     "<tr><th>主页</th><td>" + (p.homepage ? '<a href="' + esc(p.homepage) + '" target="_blank" rel="noopener">' + esc(p.homepage) + "</a>" : "—") + "</td></tr>" +
@@ -581,7 +588,7 @@ async function renderDetail(path, params) {
   }
   showLoading("加载软件包…");
   const detail = (await api("/api/v1/packages/" + [distro, release, repo, arch, name].map(encodeURIComponent).join("/"))).data;
-  if (tab === "source" && detail.release.family !== "deb") tab = "overview";
+  if (tab === "source" && !detail.source_package) tab = "overview";
   state.detail = detail;
   setView(detailShell(detail, tab));
   switchDetailTab(tab);
@@ -593,7 +600,7 @@ function detailBasePath(detail) {
 
 function detailShell(detail, tab) {
   const basePath = detailBasePath(detail);
-  const tabs = detail.release.family === "deb" ? ["overview", "files", "history", "source"] : ["overview", "files", "history"];
+  const tabs = detail.source_package ? ["overview", "files", "history", "source"] : ["overview", "files", "history"];
   const key = [detail.distro.id, detail.release.id, detail.repo.id, detail.arch, detail.name].join("/");
   return '<div id="detail-root" data-key="' + esc(key) + '">' +
     '<div class="crumbs"><a href="#/packages">软件包</a><span>/</span><a href="' + searchHref({ distro: detail.distro.id }) + '">' + esc(detail.distro.name) + "</a><span>/</span>" + esc(detail.release.name) + "<span>/</span>" + esc(detail.repo.id) + "<span>/</span>" + esc(detail.arch) + "<span>/</span>" + esc(detail.name) + "</div>" +
@@ -624,13 +631,12 @@ function detailOverview(detail) {
       '<li><span class="k">体系</span><span class="v">' + esc(detail.release.family) + "</span></li>" +
       '<li><span class="k">同步</span><span class="v">' + fmtDateTime(detail.synced_at) + "</span></li>" +
     "</ul></div></div>" +
-    '<div class="box"><div class="box-head"><span>源码</span></div><div class="box-body">' +
-      (detail.release.family !== "deb"
-        ? '<p class="muted" style="margin:0;font-size:13px">该体系暂未索引源码包</p>'
-        : (detail.source_package
-          ? '<p style="margin:0 0 8px;font-size:13px" class="mono">' + esc(detail.source_package.name) + " " + esc(detail.source_package.version) + '</p><a href="' + detailBasePath(detail) + '?tab=source">查看源码包 →</a>'
-          : '<p class="muted" style="margin:0;font-size:13px">' + (detail.source ? "源码包：" + esc(detail.source) : "没有源码包信息") + "</p>")) +
-    "</div></div></div></div>" +
+    (detail.source_package
+      ? '<div class="box"><div class="box-head"><span>源码</span></div><div class="box-body">' +
+        '<p style="margin:0 0 8px;font-size:13px" class="mono">' + esc(detail.source_package.name) + " " + esc(detail.source_package.version) + '</p><a href="' + detailBasePath(detail) + '?tab=source">查看源码包 →</a>' +
+        "</div></div>"
+      : "") +
+    "</div></div>" +
     '<div class="box"><div class="box-head"><span>依赖关系</span><span class="sub">' + Object.keys(detail.dependencies || {}).length + " 类</span></div><div class=\"box-body\">" + dependenciesHtml(detail) + "</div></div>" +
     (detail.same_name && detail.same_name.length
       ? '<div class="box"><div class="box-head"><span>其他发行版 / 版本中的同名包</span><span class="sub">' + detail.same_name.length + ' 条 · <a href="#/compare?name=' + encodeURIComponent(detail.name) + '">跨发行版对比 →</a></span></div>' +
@@ -643,8 +649,8 @@ function detailOverview(detail) {
 function switchDetailTab(tab) {
   const detail = state.detail;
   if (!detail) return;
-  if (tab === "source" && detail.release.family !== "deb") tab = "overview";
-  const tabs = detail.release.family === "deb" ? ["overview", "files", "history", "source"] : ["overview", "files", "history"];
+  if (tab === "source" && !detail.source_package) tab = "overview";
+  const tabs = detail.source_package ? ["overview", "files", "history", "source"] : ["overview", "files", "history"];
   if (tabs.indexOf(tab) < 0) tab = "overview";
   document.querySelectorAll("#detail-root .tab").forEach(a => {
     a.classList.toggle("active", a.getAttribute("data-tab") === tab);
