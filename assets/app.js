@@ -63,6 +63,13 @@ function fmtDateTime(s) {
   return String(s).replace("T", " ").replace("Z", " UTC");
 }
 
+function abiBadge(a) {
+  if (!a) return "";
+  const label = a === "1.0" ? "ABI 1.0" : (a === "2.0" ? "ABI 2.0" : a.toUpperCase());
+  const cls = a === "1.0" ? "abi10" : (a === "2.0" ? "abi20" : "");
+  return ' <span class="abi ' + cls + '" title="LoongArch ' + esc(label) + '">' + esc(label) + "</span>";
+}
+
 function familyBadge(f) {
   if (f === "mixed") return '<span class="fam deb">deb</span> <span class="fam rpm">rpm</span>';
   return '<span class="fam ' + esc(f) + '">' + esc(f) + "</span>";
@@ -296,7 +303,7 @@ function resultsTable(list, params, withSort) {
   return '<div class="table-scroll"><table class="results"><thead><tr>' + head + "</tr></thead><tbody>" +
     list.map(p => {
       return "<tr><td>" + distroBadge(p.distro) + "</td>" +
-        '<td class="nowrap">' + esc(p.release.name) + "</td>" +
+        '<td class="nowrap">' + esc(p.release.name) + abiBadge(p.release.abi) + "</td>" +
         '<td class="hide-sm"><span class="repo">' + esc(p.repo.id) + "</span></td>" +
         '<td><span class="arch">' + esc(p.arch) + "</span></td>" +
         '<td><a class="pkg-link" href="' + pkgHref(p) + '">' + esc(p.name) + "</a></td>" +
@@ -368,7 +375,7 @@ async function updateHome() {
       const count = (d.releases || []).reduce((n, r) => n + (r.repos || []).reduce((m, repo) => m + (repo.package_count || 0), 0), 0);
       return '<a class="distro-card" href="' + searchHref({ distro: d.id }) + '">' +
         '<div class="dc-head"><i class="dot" style="--c:' + distroColor(d.id) + '"></i>' + esc(d.name) + " " + familyBadge(d.family) + "</div>" +
-        '<div class="dc-releases">' + esc((d.releases || []).map(r => r.name).join("、")) + "</div>" +
+        '<div class="dc-releases">' + (d.releases || []).map(r => esc(r.name) + abiBadge(r.abi)).join("、") + "</div>" +
         '<div class="dc-foot"><span class="dc-count">' + count.toLocaleString() + " 个包</span><span>" + (d.releases || []).length + " 个版本</span></div></a>";
     }).join("");
     const recentBox = document.getElementById("home-recent");
@@ -376,7 +383,7 @@ async function updateHome() {
     if (recentBox) recentBox.innerHTML = recentList.length ? '<div class="table-scroll"><table class="results"><thead><tr>' +
       '<th scope="col">包名</th><th scope="col">发行版</th><th scope="col">版本</th><th scope="col">架构</th><th scope="col">更新时间</th></tr></thead><tbody>' +
       recentList.map(p => '<tr><td><a class="pkg-link" href="' + pkgHref(p) + '">' + esc(p.name) + "</a></td><td>" +
-        distroBadge(p.distro) + '</td><td class="mono">' + esc(p.version_display) + '</td><td><span class="arch">' + esc(p.arch) +
+        distroBadge(p.distro) + abiBadge(p.release.abi) + '</td><td class="mono">' + esc(p.version_display) + '</td><td><span class="arch">' + esc(p.arch) +
         '</span></td><td class="muted">' + fmtDate(p.updated_at) + "</td></tr>").join("") + "</tbody></table></div>"
       : '<div class="box-body muted">暂无数据</div>';
   } catch (err) {
@@ -546,6 +553,7 @@ function packageMeta(p) {
   return '<table class="kv">' +
     "<tr><th>包名</th><td class=\"mono\">" + esc(p.name) + "</td></tr>" +
     "<tr><th>版本</th><td class=\"mono\">" + esc(p.version_display) + "</td></tr>" +
+    (p.release.abi ? "<tr><th>LoongArch ABI</th><td>" + abiBadge(p.release.abi).trim() + "</td></tr>" : "") +
     "<tr><th>摘要</th><td>" + esc(p.summary) + "</td></tr>" +
     "<tr><th>分区 / 分组</th><td>" + (p.section ? esc(p.section) : "—") + "</td></tr>" +
     "<tr><th>许可证</th><td>" + (p.license ? esc(p.license) : "—") + "</td></tr>" +
@@ -606,7 +614,7 @@ function detailShell(detail, tab) {
     '<div class="crumbs"><a href="#/packages">软件包</a><span>/</span><a href="' + searchHref({ distro: detail.distro.id }) + '">' + esc(detail.distro.name) + "</a><span>/</span>" + esc(detail.release.name) + "<span>/</span>" + esc(detail.repo.id) + "<span>/</span>" + esc(detail.arch) + "<span>/</span>" + esc(detail.name) + "</div>" +
     '<div class="box pkg-header"><div class="pkg-title-row"><div>' +
       '<h1><span class="mono">' + esc(detail.name) + '</span><span class="ver">' + esc(detail.version_display) + "</span></h1>" +
-      '<div class="badges">' + distroBadge(detail.distro) + "<span>·</span><span>" + esc(detail.release.name) + "</span><span>·</span>" +
+      '<div class="badges">' + distroBadge(detail.distro) + "<span>·</span><span>" + esc(detail.release.name) + abiBadge(detail.release.abi) + "</span><span>·</span>" +
         '<span class="repo">' + esc(detail.repo.id) + '</span><span>·</span><span class="arch">' + esc(detail.arch) + "</span><span>·</span>" + familyBadge(detail.release.family) + "</div>" +
     "</div><div class=\"actions\">" +
       (detail.download_url ? '<a class="btn primary" href="' + esc(downloadHref(detail)) + '" target="_blank" rel="noopener">下载软件包</a>' : "") +
@@ -757,7 +765,7 @@ async function renderSource(path, params) {
   const src = res.data;
   setView('<div class="crumbs"><a href="#/packages">软件包</a><span>/</span><a href="' + searchHref({ distro }) + '">' + esc(src.distro.name) + "</a><span>/</span>" + esc(src.release.name) + "<span>/</span>源码包<span>/</span>" + esc(src.name) + "</div>" +
     '<div class="box pkg-header"><div class="pkg-title-row"><div><h1><span class="mono">' + esc(src.name) + '</span><span class="ver">' + esc(src.version_display) + "</span></h1>" +
-    '<div class="badges">' + distroBadge(src.distro) + "<span>·</span><span>" + esc(src.release.name) + '</span><span>·</span><span class="repo">' + esc(src.repo.id) + "</span><span>·</span>" + familyBadge(src.release.family) + "</div></div>" +
+    '<div class="badges">' + distroBadge(src.distro) + "<span>·</span><span>" + esc(src.release.name) + abiBadge(src.release.abi) + '</span><span>·</span><span class="repo">' + esc(src.repo.id) + "</span><span>·</span>" + familyBadge(src.release.family) + "</div></div>" +
     '<div class="actions"><a class="btn" href="' + searchHref({ q: src.name }) + '">查找二进制包</a></div></div></div>' +
     '<div class="box"><div class="box-head"><span>源码包信息</span></div><div class="box-body tight"><table class="kv">' +
       "<tr><th>目录</th><td class=\"mono\">" + esc(src.directory) + "</td></tr>" +
@@ -905,7 +913,7 @@ async function renderCompare(params) {
     '<a class="btn" href="' + searchHref({ q: name }) + '">搜索该名称 →</a></div>' +
     '<div class="box"><div class="box-head"><span>同名包对照</span><span class="sub">按发行版 / 版本 / 仓库排序</span></div>' +
     '<div class="table-scroll"><table class="results"><thead><tr><th scope="col">发行版</th><th scope="col">版本</th><th scope="col">仓库</th><th scope="col">架构</th><th scope="col">包版本</th><th scope="col">更新时间</th><th scope="col">描述</th><th scope="col"></th></tr></thead><tbody>' +
-    (list.length ? list.map(p => "<tr><td>" + distroBadge(p.distro) + '</td><td class="nowrap">' + esc(p.release.name) + '</td><td><span class="repo">' + esc(p.repo.id) + '</span></td><td><span class="arch">' + esc(p.arch) + '</span></td><td class="mono">' + esc(p.version_display) + '</td><td class="muted nowrap">' + fmtDate(p.updated_at) + '</td><td class="desc">' + esc(p.summary) + '</td><td><a href="' + pkgHref(p) + '">详情 →</a></td></tr>').join("")
+    (list.length ? list.map(p => "<tr><td>" + distroBadge(p.distro) + '</td><td class="nowrap">' + esc(p.release.name) + abiBadge(p.release.abi) + '</td><td><span class="repo">' + esc(p.repo.id) + '</span></td><td><span class="arch">' + esc(p.arch) + '</span></td><td class="mono">' + esc(p.version_display) + '</td><td class="muted nowrap">' + fmtDate(p.updated_at) + '</td><td class="desc">' + esc(p.summary) + '</td><td><a href="' + pkgHref(p) + '">详情 →</a></td></tr>').join("")
       : '<tr><td colspan="8" class="muted">没有找到同名包</td></tr>') +
     "</tbody></table></div></div>");
 }
@@ -949,7 +957,7 @@ async function updateDistros() {
       const srcIx = statusMap.get(d.id + "/" + r.id + "/" + repo.id + "/source/source");
       const contentIx = statusMap.get(d.id + "/" + r.id + "/" + repo.id + "/contents/" + arch);
       const fileIx = contentIx || ((r.family === "arch" || r.family === "rpm") ? ix : null);
-      return "<tr><td>" + distroBadge(d) + "</td><td>" + esc(r.name) + " " + familyBadge(r.family) + "</td>" +
+      return "<tr><td>" + distroBadge(d) + "</td><td>" + esc(r.name) + " " + familyBadge(r.family) + abiBadge(r.abi) + "</td>" +
         '<td><span class="repo">' + esc(repo.id) + "</span></td>" +
         '<td><span class="arch">' + esc((repo.archs || []).join(", ")) + "</span></td>" +
         "<td>" + (repo.package_count || 0).toLocaleString() + "</td>" +
