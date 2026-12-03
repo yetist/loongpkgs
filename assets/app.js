@@ -332,7 +332,7 @@ async function renderHome() {
     setView('<div id="home-root">' +
       '<section class="hero">' +
         '<div class="hero-kicker">LoongArch · deb · rpm · arch</div>' +
-        "<h1>龙架构软件包，一处查询</h1>" +
+        "<h1>龙架构软件包查询</h1>" +
         "<p>统一检索 Debian、openEuler、OpenAnolis、openKylin、deepin、Loongnix、Arch Linux 等发行版的软件包元数据，跨版本对照依赖与更新情况。</p>" +
         '<form class="hero-search" id="home-search" role="search"><input name="q" type="search" placeholder="搜索包名或关键词，例如 gcc、kernel、dde-desktop" aria-label="搜索软件包" autocomplete="off" list="pkg-suggestions" data-suggest><button type="submit">搜索</button></form>' +
         '<div class="hero-hint" id="home-hint">支持 <code>deb</code>、<code>rpm</code> 与 <code>arch</code> · 数据每日同步</div>' +
