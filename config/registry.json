@@ -484,6 +484,49 @@
           ]
         }
       ]
+    },
+    {
+      "id": "aosc",
+      "name": "AOSC OS",
+      "family": "deb",
+      "homepage": "https://aosc.io/",
+      "releases": [
+        {
+          "id": "stable",
+          "name": "Stable",
+          "family": "deb",
+          "version": "stable",
+          "status": "stable",
+          "indexes": [
+            {
+              "id": "main",
+              "name": "main (loongarch64)",
+              "arch": "loongarch64",
+              "arch_group": "loong",
+              "base_url": "https://repo.aosc.io/debs",
+              "suite": "stable",
+              "component": "main",
+              "mirrors": [
+                "https://repo.aosc.io/debs"
+              ],
+              "priority": 10
+            },
+            {
+              "id": "main-all",
+              "name": "main (all)",
+              "arch": "all",
+              "arch_group": "loong",
+              "base_url": "https://repo.aosc.io/debs",
+              "suite": "stable",
+              "component": "main",
+              "mirrors": [
+                "https://repo.aosc.io/debs"
+              ],
+              "priority": 20
+            }
+          ]
+        }
+      ]
     }
   ]
 }
