@@ -70,6 +70,11 @@ function abiBadge(a) {
   return ' <span class="abi ' + cls + '" title="LoongArch ' + esc(label) + '">' + esc(label) + "</span>";
 }
 
+function accessBadge(access) {
+  if (access !== "licensed") return "";
+  return ' <span class="access licensed" title="该仓库需要授权，下载由本站代理">需授权</span>';
+}
+
 function familyBadge(f) {
   if (f === "mixed") return '<span class="fam deb">deb</span> <span class="fam rpm">rpm</span>';
   return '<span class="fam ' + esc(f) + '">' + esc(f) + "</span>";
@@ -125,6 +130,14 @@ function sourceFileHref(src, f) {
   q.set("file", f.name);
   return state.config.api_base + "/api/v1/sources/" +
     [src.distro.id, src.release.id, src.repo.id, src.name].map(encodeURIComponent).join("/") + "/download?" + q.toString();
+}
+
+function sourceFileCell(src, f) {
+  if (src.downloadable === false) {
+    return esc(f.name) + ' <span class="muted">不可下载</span>';
+  }
+  return '<a href="' + esc(sourceFileHref(src, f)) + '" target="_blank" rel="noopener" title="下载源文件">' +
+    esc(f.name) + ' <span class="muted">↓</span></a>';
 }
 
 function searchHref(params) {
@@ -304,7 +317,7 @@ function resultsTable(list, params, withSort) {
     list.map(p => {
       return "<tr><td>" + distroBadge(p.distro) + "</td>" +
         '<td class="nowrap">' + esc(p.release.name) + abiBadge(p.release.abi) + "</td>" +
-        '<td class="hide-sm"><span class="repo">' + esc(p.repo.id) + "</span></td>" +
+        '<td class="hide-sm"><span class="repo">' + esc(p.repo.id) + "</span>" + accessBadge(p.repo.access) + "</td>" +
         '<td><span class="arch">' + esc(p.arch) + "</span></td>" +
         '<td><a class="pkg-link" href="' + pkgHref(p) + '">' + esc(p.name) + "</a></td>" +
         '<td class="mono nowrap">' + esc(p.version_display) + "</td>" +
@@ -554,6 +567,7 @@ function packageMeta(p) {
     "<tr><th>包名</th><td class=\"mono\">" + esc(p.name) + "</td></tr>" +
     "<tr><th>版本</th><td class=\"mono\">" + esc(p.version_display) + "</td></tr>" +
     (p.release.abi ? "<tr><th>LoongArch ABI</th><td>" + abiBadge(p.release.abi).trim() + "</td></tr>" : "") +
+    (p.repo.access === "licensed" ? "<tr><th>访问</th><td>" + accessBadge(p.repo.access).trim() + "</td></tr>" : "") +
     "<tr><th>摘要</th><td>" + esc(p.summary) + "</td></tr>" +
     "<tr><th>分区 / 分组</th><td>" + (p.section ? esc(p.section) : "—") + "</td></tr>" +
     "<tr><th>许可证</th><td>" + (p.license ? esc(p.license) : "—") + "</td></tr>" +
@@ -615,9 +629,11 @@ function detailShell(detail, tab) {
     '<div class="box pkg-header"><div class="pkg-title-row"><div>' +
       '<h1><span class="mono">' + esc(detail.name) + '</span><span class="ver">' + esc(detail.version_display) + "</span></h1>" +
       '<div class="badges">' + distroBadge(detail.distro) + "<span>·</span><span>" + esc(detail.release.name) + abiBadge(detail.release.abi) + "</span><span>·</span>" +
-        '<span class="repo">' + esc(detail.repo.id) + '</span><span>·</span><span class="arch">' + esc(detail.arch) + "</span><span>·</span>" + familyBadge(detail.release.family) + "</div>" +
+        '<span class="repo">' + esc(detail.repo.id) + "</span>" + accessBadge(detail.repo.access) + '<span>·</span><span class="arch">' + esc(detail.arch) + "</span><span>·</span>" + familyBadge(detail.release.family) + "</div>" +
     "</div><div class=\"actions\">" +
-      (detail.download_url ? '<a class="btn primary" href="' + esc(downloadHref(detail)) + '" target="_blank" rel="noopener">下载软件包</a>' : "") +
+      (detail.downloadable
+        ? '<a class="btn primary" href="' + esc(downloadHref(detail)) + '" target="_blank" rel="noopener">下载软件包</a>'
+        : (detail.repo.access === "licensed" ? '<span class="btn" disabled title="该仓库需要授权，当前未配置下载">需授权</span>' : "")) +
       '<a class="btn" href="' + basePath + '?tab=files">文件列表</a>' +
       '<a class="btn" href="' + basePath + '?tab=history">版本历史</a>' +
       '<a class="btn" href="#/compare?name=' + encodeURIComponent(detail.name) + '">跨发行版对比</a>' +
@@ -740,7 +756,7 @@ async function loadSourceTab(p) {
       "</table></div>" +
       '<div class="box-head" style="border-top:1px solid var(--border)"><span>源码文件</span><span class="sub">' + (src.files || []).length + " 个</span></div>" +
       '<div class="table-scroll"><table class="results"><thead><tr><th scope="col">文件</th><th scope="col">大小</th><th scope="col">校验和</th></tr></thead><tbody>' +
-      (src.files || []).map(f => '<tr><td class="mono"><a href="' + esc(sourceFileHref(src, f)) + '" target="_blank" rel="noopener" title="下载源文件">' + esc(f.name) + ' <span class="muted">↓</span></a></td><td>' + fmtBytes(f.size) + '</td><td class="mono muted" style="font-size:11px;word-break:break-all">' + esc(f.checksum) + "</td></tr>").join("") +
+      (src.files || []).map(f => '<tr><td class="mono">' + sourceFileCell(src, f) + '</td><td>' + fmtBytes(f.size) + '</td><td class="mono muted" style="font-size:11px;word-break:break-all">' + esc(f.checksum) + "</td></tr>").join("") +
       "</tbody></table></div>";
   } catch (err) {
     if (err.code === "not_found") {
@@ -765,7 +781,7 @@ async function renderSource(path, params) {
   const src = res.data;
   setView('<div class="crumbs"><a href="#/packages">软件包</a><span>/</span><a href="' + searchHref({ distro }) + '">' + esc(src.distro.name) + "</a><span>/</span>" + esc(src.release.name) + "<span>/</span>源码包<span>/</span>" + esc(src.name) + "</div>" +
     '<div class="box pkg-header"><div class="pkg-title-row"><div><h1><span class="mono">' + esc(src.name) + '</span><span class="ver">' + esc(src.version_display) + "</span></h1>" +
-    '<div class="badges">' + distroBadge(src.distro) + "<span>·</span><span>" + esc(src.release.name) + abiBadge(src.release.abi) + '</span><span>·</span><span class="repo">' + esc(src.repo.id) + "</span><span>·</span>" + familyBadge(src.release.family) + "</div></div>" +
+    '<div class="badges">' + distroBadge(src.distro) + "<span>·</span><span>" + esc(src.release.name) + abiBadge(src.release.abi) + '</span><span>·</span><span class="repo">' + esc(src.repo.id) + "</span>" + accessBadge(src.repo.access) + "<span>·</span>" + familyBadge(src.release.family) + "</div></div>" +
     '<div class="actions"><a class="btn" href="' + searchHref({ q: src.name }) + '">查找二进制包</a></div></div></div>' +
     '<div class="box"><div class="box-head"><span>源码包信息</span></div><div class="box-body tight"><table class="kv">' +
       "<tr><th>目录</th><td class=\"mono\">" + esc(src.directory) + "</td></tr>" +
@@ -778,7 +794,7 @@ async function renderSource(path, params) {
     "</table></div></div>" +
     '<div class="box"><div class="box-head"><span>源码文件</span><span class="sub">' + (src.files || []).length + "</span></div>" +
     '<div class="table-scroll"><table class="results"><thead><tr><th scope="col">文件</th><th scope="col">大小</th><th scope="col">校验和</th></tr></thead><tbody>' +
-    (src.files || []).map(f => '<tr><td class="mono"><a href="' + esc(sourceFileHref(src, f)) + '" target="_blank" rel="noopener" title="下载源文件">' + esc(f.name) + ' <span class="muted">↓</span></a></td><td>' + fmtBytes(f.size) + '</td><td class="mono muted" style="font-size:11px;word-break:break-all">' + esc(f.checksum) + "</td></tr>").join("") +
+    (src.files || []).map(f => '<tr><td class="mono">' + sourceFileCell(src, f) + '</td><td>' + fmtBytes(f.size) + '</td><td class="mono muted" style="font-size:11px;word-break:break-all">' + esc(f.checksum) + "</td></tr>").join("") +
     "</tbody></table></div></div>");
 }
 
@@ -913,7 +929,7 @@ async function renderCompare(params) {
     '<a class="btn" href="' + searchHref({ q: name }) + '">搜索该名称 →</a></div>' +
     '<div class="box"><div class="box-head"><span>同名包对照</span><span class="sub">按发行版 / 版本 / 仓库排序</span></div>' +
     '<div class="table-scroll"><table class="results"><thead><tr><th scope="col">发行版</th><th scope="col">版本</th><th scope="col">仓库</th><th scope="col">架构</th><th scope="col">包版本</th><th scope="col">更新时间</th><th scope="col">描述</th><th scope="col"></th></tr></thead><tbody>' +
-    (list.length ? list.map(p => "<tr><td>" + distroBadge(p.distro) + '</td><td class="nowrap">' + esc(p.release.name) + abiBadge(p.release.abi) + '</td><td><span class="repo">' + esc(p.repo.id) + '</span></td><td><span class="arch">' + esc(p.arch) + '</span></td><td class="mono">' + esc(p.version_display) + '</td><td class="muted nowrap">' + fmtDate(p.updated_at) + '</td><td class="desc">' + esc(p.summary) + '</td><td><a href="' + pkgHref(p) + '">详情 →</a></td></tr>').join("")
+    (list.length ? list.map(p => "<tr><td>" + distroBadge(p.distro) + '</td><td class="nowrap">' + esc(p.release.name) + abiBadge(p.release.abi) + '</td><td><span class="repo">' + esc(p.repo.id) + "</span>" + accessBadge(p.repo.access) + '</td><td><span class="arch">' + esc(p.arch) + '</span></td><td class="mono">' + esc(p.version_display) + '</td><td class="muted nowrap">' + fmtDate(p.updated_at) + '</td><td class="desc">' + esc(p.summary) + '</td><td><a href="' + pkgHref(p) + '">详情 →</a></td></tr>').join("")
       : '<tr><td colspan="8" class="muted">没有找到同名包</td></tr>') +
     "</tbody></table></div></div>");
 }
@@ -958,7 +974,7 @@ async function updateDistros() {
       const contentIx = statusMap.get(d.id + "/" + r.id + "/" + repo.id + "/contents/" + arch);
       const fileIx = contentIx || ((r.family === "arch" || r.family === "rpm") ? ix : null);
       return "<tr><td>" + distroBadge(d) + "</td><td>" + esc(r.name) + " " + familyBadge(r.family) + abiBadge(r.abi) + "</td>" +
-        '<td><span class="repo">' + esc(repo.id) + "</span></td>" +
+        '<td><span class="repo">' + esc(repo.id) + "</span>" + accessBadge(repo.access) + "</td>" +
         '<td><span class="arch">' + esc((repo.archs || []).join(", ")) + "</span></td>" +
         "<td>" + (repo.package_count || 0).toLocaleString() + "</td>" +
         '<td class="muted">' + fmtDateTime((ix && ix.last_success_at) || repo.last_success_at) + "</td>" +

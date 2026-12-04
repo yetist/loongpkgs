@@ -138,6 +138,8 @@ main{padding:26px 0 54px;min-height:62vh}
 }
 .abi.abi20{background:#e7f6ec;color:#067647;border-color:#abefc6}
 .abi.abi10{background:#fff1e8;color:#b93815;border-color:#f9c7b3}
+.access.licensed{background:#fff1e8;color:#b93815;border:1px solid #f9c7b3}
+.access{display:inline-block;font-size:10.5px;font-weight:750;letter-spacing:.04em;padding:1px 6px;border-radius:4px;white-space:nowrap;vertical-align:1px}
 .arch{font-family:var(--mono);font-size:11.5px;background:#f2f4f7;border:1px solid #e4e7ec;border-radius:3px;padding:1px 5px;white-space:nowrap}
 .repo{font-family:var(--mono);font-size:12px;color:#475467}
 
