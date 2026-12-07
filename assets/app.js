@@ -692,7 +692,7 @@ function switchDetailTab(tab) {
     body.innerHTML = '<div class="box"><div class="box-head"><span>版本历史</span><span class="sub">站内观测记录</span></div><div id="history-body"><div class="loading small">加载中…</div></div></div>';
     loadHistory(detail);
   } else if (tab === "source") {
-    body.innerHTML = '<div class="box"><div class="box-head"><span>源码包</span><span class="sub">Debian Sources</span></div><div id="source-body"><div class="loading small">加载中…</div></div></div>';
+    body.innerHTML = '<div class="box"><div class="box-head"><span>源码包</span><span class="sub">仓库源码索引</span></div><div id="source-body"><div class="loading small">加载中…</div></div></div>';
     loadSourceTab(detail);
   }
 }
@@ -743,6 +743,7 @@ async function loadSourceTab(p) {
   try {
     const res = await api("/api/v1/packages/" + [p.distro.id, p.release.id, p.repo.id, p.arch, p.name].map(encodeURIComponent).join("/") + "/source");
     const src = res.data;
+    const isRPM = src.format === "rpm";
     body.innerHTML = '<div class="box-body tight">' +
       '<table class="kv">' +
         "<tr><th>源码包</th><td class=\"mono\">" + esc(src.name) + "</td></tr>" +
@@ -751,8 +752,8 @@ async function loadSourceTab(p) {
         "<tr><th>格式</th><td>" + esc(src.format) + "</td></tr>" +
         "<tr><th>维护者</th><td>" + esc(src.maintainer || "—") + "</td></tr>" +
         "<tr><th>主页</th><td>" + (src.homepage ? '<a href="' + esc(src.homepage) + '" target="_blank" rel="noopener">' + esc(src.homepage) + "</a>" : "—") + "</td></tr>" +
-        "<tr><th>构建依赖</th><td class=\"mono\" style=\"font-size:12px\">" + esc(src.build_depends || "—") + "</td></tr>" +
-        "<tr><th>二进制包</th><td class=\"mono\" style=\"font-size:12px\">" + esc((src.binaries || []).join(", ")) + "</td></tr>" +
+        (isRPM ? "" : "<tr><th>构建依赖</th><td class=\"mono\" style=\"font-size:12px\">" + esc(src.build_depends || "—") + "</td></tr>" +
+          "<tr><th>二进制包</th><td class=\"mono\" style=\"font-size:12px\">" + esc((src.binaries || []).join(", ")) + "</td></tr>") +
       "</table></div>" +
       '<div class="box-head" style="border-top:1px solid var(--border)"><span>源码文件</span><span class="sub">' + (src.files || []).length + " 个</span></div>" +
       '<div class="table-scroll"><table class="results"><thead><tr><th scope="col">文件</th><th scope="col">大小</th><th scope="col">校验和</th></tr></thead><tbody>' +
@@ -779,6 +780,7 @@ async function renderSource(path, params) {
   const version = params.get("version") || "";
   const res = await api("/api/v1/sources/" + [distro, release, repo, name].map(encodeURIComponent).join("/"), { version });
   const src = res.data;
+  const isRPM = src.format === "rpm";
   setView('<div class="crumbs"><a href="#/packages">软件包</a><span>/</span><a href="' + searchHref({ distro }) + '">' + esc(src.distro.name) + "</a><span>/</span>" + esc(src.release.name) + "<span>/</span>源码包<span>/</span>" + esc(src.name) + "</div>" +
     '<div class="box pkg-header"><div class="pkg-title-row"><div><h1><span class="mono">' + esc(src.name) + '</span><span class="ver">' + esc(src.version_display) + "</span></h1>" +
     '<div class="badges">' + distroBadge(src.distro) + "<span>·</span><span>" + esc(src.release.name) + abiBadge(src.release.abi) + '</span><span>·</span><span class="repo">' + esc(src.repo.id) + "</span>" + accessBadge(src.repo.access) + "<span>·</span>" + familyBadge(src.release.family) + "</div></div>" +
@@ -789,8 +791,8 @@ async function renderSource(path, params) {
       "<tr><th>架构</th><td>" + esc(src.architecture) + "</td></tr>" +
       "<tr><th>维护者</th><td>" + esc(src.maintainer || "—") + "</td></tr>" +
       "<tr><th>主页</th><td>" + (src.homepage ? '<a href="' + esc(src.homepage) + '" target="_blank" rel="noopener">' + esc(src.homepage) + "</a>" : "—") + "</td></tr>" +
-      "<tr><th>构建依赖</th><td class=\"mono\" style=\"font-size:12px\">" + esc(src.build_depends || "—") + "</td></tr>" +
-      "<tr><th>二进制包</th><td class=\"mono\" style=\"font-size:12px\">" + esc((src.binaries || []).join(", ")) + "</td></tr>" +
+      (isRPM ? "" : "<tr><th>构建依赖</th><td class=\"mono\" style=\"font-size:12px\">" + esc(src.build_depends || "—") + "</td></tr>" +
+        "<tr><th>二进制包</th><td class=\"mono\" style=\"font-size:12px\">" + esc((src.binaries || []).join(", ")) + "</td></tr>") +
     "</table></div></div>" +
     '<div class="box"><div class="box-head"><span>源码文件</span><span class="sub">' + (src.files || []).length + "</span></div>" +
     '<div class="table-scroll"><table class="results"><thead><tr><th scope="col">文件</th><th scope="col">大小</th><th scope="col">校验和</th></tr></thead><tbody>' +
