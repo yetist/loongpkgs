@@ -313,7 +313,8 @@
               "mirrors": [
                 "https://pkg.loongnix.cn/loongnix-server/23.2/os/loongarch64"
               ],
-              "priority": 10
+              "priority": 10,
+              "source_base_url": "https://pkg.loongnix.cn/loongnix-server/23.2/os/source"
             },
             {
               "id": "epll",
@@ -323,7 +324,8 @@
               "mirrors": [
                 "https://pkg.loongnix.cn/loongnix-server/23.2/epll/loongarch64"
               ],
-              "priority": 20
+              "priority": 20,
+              "source_base_url": "https://pkg.loongnix.cn/loongnix-server/23.2/epll/source"
             }
           ]
         }
@@ -350,7 +352,8 @@
               "mirrors": [
                 "https://mirrors.openanolis.cn/anolis/23/os/loongarch64/os"
               ],
-              "priority": 10
+              "priority": 10,
+              "source_base_url": "https://mirrors.openanolis.cn/anolis/23/os/source"
             }
           ]
         },
@@ -369,7 +372,8 @@
               "mirrors": [
                 "https://mirrors.openanolis.cn/anolis/23.4/os/loongarch64/os"
               ],
-              "priority": 10
+              "priority": 10,
+              "source_base_url": "https://mirrors.openanolis.cn/anolis/23.4/os/source"
             }
           ]
         }
@@ -396,7 +400,8 @@
               "mirrors": [
                 "https://repo.openeuler.org/openEuler-24.03-LTS/OS/loongarch64"
               ],
-              "priority": 10
+              "priority": 10,
+              "source_base_url": "https://repo.openeuler.org/openEuler-24.03-LTS/source"
             }
           ]
         },
@@ -415,7 +420,8 @@
               "mirrors": [
                 "https://repo.openeuler.org/openEuler-24.03-LTS-SP1/OS/loongarch64"
               ],
-              "priority": 10
+              "priority": 10,
+              "source_base_url": "https://repo.openeuler.org/openEuler-24.03-LTS-SP1/source"
             }
           ]
         },
@@ -434,7 +440,8 @@
               "mirrors": [
                 "https://repo.openeuler.org/openEuler-24.03-LTS-SP2/OS/loongarch64"
               ],
-              "priority": 10
+              "priority": 10,
+              "source_base_url": "https://repo.openeuler.org/openEuler-24.03-LTS-SP2/source"
             }
           ]
         },
@@ -453,7 +460,8 @@
               "mirrors": [
                 "https://repo.openeuler.org/openEuler-24.03-LTS-SP3/OS/loongarch64"
               ],
-              "priority": 10
+              "priority": 10,
+              "source_base_url": "https://repo.openeuler.org/openEuler-24.03-LTS-SP3/source"
             }
           ]
         },
@@ -472,7 +480,8 @@
               "mirrors": [
                 "https://repo.openeuler.org/openEuler-24.03-LTS-SP4/OS/loongarch64"
               ],
-              "priority": 10
+              "priority": 10,
+              "source_base_url": "https://repo.openeuler.org/openEuler-24.03-LTS-SP4/source"
             }
           ]
         }
