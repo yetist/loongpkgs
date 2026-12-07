@@ -277,6 +277,22 @@ https://repo.openeuler.org/openEuler-24.03-LTS/source
 - RPM 源码仓库只配置 `source_base_url`，不要把它当成独立发行版仓库。
 - 不确定字段时，先看当前 `config/registry.json` 中同类发行版的写法。
 
+## 配置校验
+
+提交前可以本地检查：
+
+```sh
+python3 scripts/verify_registry.py config/registry.json
+```
+
+脚本会检查 JSON 语法、必填字段、字段类型、枚举值、URL、ID 唯一性，以及 deb/rpm/arch 的必填配置。
+
+GitHub Actions 会在修改 `config/registry.json` 时自动运行同一个校验：
+
+```text
+.github/workflows/verify-registry.yml
+```
+
 ## 常见问题
 
 **配置修改后没有生效？**

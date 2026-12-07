@@ -1,0 +1,29 @@
+name: Verify registry
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - config/registry.json
+      - scripts/verify_registry.py
+      - .github/workflows/verify-registry.yml
+  pull_request:
+    paths:
+      - config/registry.json
+      - scripts/verify_registry.py
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Validate config/registry.json
+        run: python3 scripts/verify_registry.py config/registry.json
